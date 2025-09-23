@@ -14,13 +14,17 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	fmt.Printf("Read config: %+v\n", cfg)
 
-	cfg.SetUser("Andy")
+	err = cfg.SetUser("Andy")
+	if err != nil {
+		log.Fatal(err)
+	}
 
 	cfg2, err := config.Read()
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	fmt.Println(cfg2)
+	fmt.Printf("Read config again: %+v\n", cfg2)
 }

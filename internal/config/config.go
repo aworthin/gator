@@ -2,15 +2,11 @@ package config
 
 import (
 	"encoding/json"
-	"fmt"
 	"os"
+	"path/filepath"
 )
 
 const configFileName = ".gatorconfig.json"
-
-func (c Config) String() string {
-	return fmt.Sprintf("DBURI: %s, CurrentUserName: %s", c.DBURL, c.CurrentUserName)
-}
 
 // Add -
 func Read() (Config, error) {
@@ -21,14 +17,16 @@ func Read() (Config, error) {
 	}
 
 	//read file from homeDir
-	content, err := os.ReadFile(configFile)
+	file, err := os.Open(configFile)
 	if err != nil {
 		return Config{}, err
 	}
+	defer file.Close()
 
 	cfg := Config{}
 
-	err = json.Unmarshal(content, &cfg)
+	decoder := json.NewDecoder(file)
+	err = decoder.Decode(&cfg)
 	if err != nil {
 		return Config{}, err
 	}
@@ -40,8 +38,7 @@ func Read() (Config, error) {
 // SetUser -
 func (c *Config) SetUser(user string) error {
 	c.CurrentUserName = user
-	err := write(*c)
-	return err
+	return write(*c)
 }
 
 func getConfigFilePath() (string, error) {
@@ -49,21 +46,23 @@ func getConfigFilePath() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return homeDir + "/" + configFileName, nil
+	return filepath.Join(homeDir, configFileName), nil
 }
 
 func write(cfg Config) error {
-	jsonData, err := json.Marshal(cfg)
-	if err != nil {
-		return err
-	}
-
 	configFile, err := getConfigFilePath()
 	if err != nil {
 		return err
 	}
 
-	err = os.WriteFile(configFile, jsonData, 0644) // 0644 sets read/write permissions for owner, read-only for others
+	file, err := os.Create(configFile)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+
+	encoder := json.NewEncoder(file)
+	err = encoder.Encode(cfg)
 	if err != nil {
 		return err
 	}
