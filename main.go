@@ -1,7 +1,6 @@
 package main
 
 import (
-	"fmt"
 	"log"
 	"os"
 
@@ -17,9 +16,8 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	fmt.Printf("Read config: %+v\n", cfg)
 
-	s := state{
+	programState := &state{
 		cfg: &cfg,
 	}
 
@@ -30,19 +28,14 @@ func main() {
 	cmds.register("login", handlerLogin)
 
 	if len(os.Args) < 2 {
-		log.Fatal("You must have at least 1 argument")
+		log.Fatal("Usage: cli <command> [args...]")
 	}
 
 	commandName := os.Args[1]
 	commandArgs := os.Args[2:]
 
-	cmd := command{
-		name: commandName,
-		args: commandArgs,
-	}
-	err = cmds.run(&s, cmd)
+	err = cmds.run(programState, command{Name: commandName, Args: commandArgs})
 	if err != nil {
 		log.Fatal(err)
 	}
-
 }
