@@ -5,7 +5,7 @@ import (
 	"fmt"
 )
 
-func handleReset(s *state, cmd command) error {
+func handlerReset(s *state, cmd command) error {
 	if len(cmd.Args) != 0 {
 		return fmt.Errorf("usage: %s", cmd.Name)
 	}

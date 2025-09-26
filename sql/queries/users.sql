@@ -14,3 +14,6 @@ WHERE name = $1;
 
 -- name: DeleteUsers :exec
 DELETE FROM USERS;
+
+-- name: GetUsers :many
+SELECT * FROM users;
