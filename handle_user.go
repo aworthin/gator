@@ -54,7 +54,7 @@ func handlerLogin(s *state, cmd command) error {
 	return nil
 }
 
-func handlerUsers(s *state, cmd command) error {
+func handlerListUsers(s *state, cmd command) error {
 	if len(cmd.Args) != 0 {
 		return fmt.Errorf("usage: %s")
 	}
@@ -67,9 +67,9 @@ func handlerUsers(s *state, cmd command) error {
 	for _, user := range users {
 		if user.Name == s.cfg.CurrentUserName {
 			fmt.Printf("* %s (current)\n", user.Name)
-		} else {
-			fmt.Printf("* %s\n", user.Name)
+			continue
 		}
+		fmt.Printf("* %s\n", user.Name)
 	}
 
 	return nil
