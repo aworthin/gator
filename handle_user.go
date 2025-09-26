@@ -53,18 +53,3 @@ func handlerLogin(s *state, cmd command) error {
 
 	return nil
 }
-
-func handleReset(s *state, cmd command) error {
-	if len(cmd.Args) != 0 {
-		return fmt.Errorf("usage: %s", cmd.Name)
-	}
-
-	err := s.db.DeleteUsers(context.Background())
-	if err != nil {
-		return fmt.Errorf("couldn't reset user info: %w", err)
-	}
-
-	fmt.Println("User info has been reset")
-
-	return nil
-}
