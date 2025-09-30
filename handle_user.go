@@ -29,7 +29,8 @@ func handlerRegister(s *state, cmd command) error {
 		return fmt.Errorf("couldn't set current user: %w", err)
 	}
 
-	fmt.Printf("User has been created to %v\n", user)
+	fmt.Println("User created successfully:")
+	printUser(user)
 
 	return nil
 }
@@ -73,4 +74,9 @@ func handlerListUsers(s *state, cmd command) error {
 	}
 
 	return nil
+}
+
+func printUser(user database.User) {
+	fmt.Printf(" * ID:      %v\n", user.ID)
+	fmt.Printf(" * Name:    %v\n", user.Name)
 }
