@@ -26,7 +26,7 @@ func handlerFollow(s *state, cmd command) error {
 		return fmt.Errorf("couldn't find feed: %w", err)
 	}
 
-	_, err = s.db.CreateFeedFollow(context.Background(), database.CreateFeedFollowParams{
+	ffRow, err := s.db.CreateFeedFollow(context.Background(), database.CreateFeedFollowParams{
 		ID:        uuid.New(),
 		CreatedAt: time.Now().UTC(),
 		UpdatedAt: time.Now().UTC(),
@@ -35,13 +35,11 @@ func handlerFollow(s *state, cmd command) error {
 	})
 
 	if err != nil {
-		return fmt.Errorf("couldn't add feed: %w", err)
+		return fmt.Errorf("couldn't create feed follow: %w", err)
 	}
 
 	fmt.Println("FeedFollow created successfully:")
-	printFeedFollow(feed, user)
-	fmt.Println()
-	fmt.Println("=====================================")
+	printFeedFollow(ffRow.UserName, ffRow.FeedName)
 
 	return nil
 }
@@ -62,13 +60,13 @@ func handlerListFeedFollows(s *state, cmd command) error {
 	}
 
 	if len(feedFollows) == 0 {
-		fmt.Println("No feed follows found.")
+		fmt.Println("No feed follows found for this user.")
 		return nil
 	}
 
-	fmt.Printf("Found %d feed follows:\n", len(feedFollows))
+	fmt.Printf("Found %d feed follows for user %s:\n", len(feedFollows), user.Name)
 	for _, feedFollow := range feedFollows {
-		fmt.Println(feedFollow.FeedName)
+		fmt.Printf("* %s\n", feedFollow.FeedName)
 	}
 
 	fmt.Println("=====================================")
@@ -76,7 +74,7 @@ func handlerListFeedFollows(s *state, cmd command) error {
 	return nil
 }
 
-func printFeedFollow(feed database.Feed, user database.User) {
-	fmt.Printf("* URL:           %s\n", feed.Url)
-	fmt.Printf("* User:          %s\n", user.Name)
+func printFeedFollow(username, feedname string) {
+	fmt.Printf("* User:          %s\n", username)
+	fmt.Printf("* Feed:          %s\n", feedname)
 }
