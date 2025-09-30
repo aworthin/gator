@@ -14,17 +14,19 @@ func handlerRegister(s *state, cmd command) error {
 		return fmt.Errorf("usage: %s <name>", cmd.Name)
 	}
 
+	name := cmd.Args[0]
+
 	user, err := s.db.CreateUser(context.Background(), database.CreateUserParams{
 		ID:        uuid.New(),
 		CreatedAt: time.Now().UTC(),
 		UpdatedAt: time.Now().UTC(),
-		Name:      cmd.Args[0],
+		Name:      name,
 	})
 	if err != nil {
 		return fmt.Errorf("couldn't create user: %w", err)
 	}
 
-	err = s.cfg.SetUser(cmd.Args[0])
+	err = s.cfg.SetUser(name)
 	if err != nil {
 		return fmt.Errorf("couldn't set current user: %w", err)
 	}
@@ -40,12 +42,14 @@ func handlerLogin(s *state, cmd command) error {
 		return fmt.Errorf("usage: %s <name>", cmd.Name)
 	}
 
-	user, err := s.db.GetUser(context.Background(), cmd.Args[0])
+	name := cmd.Args[0]
+
+	user, err := s.db.GetUser(context.Background(), name)
 	if err != nil {
 		return fmt.Errorf("couldn't find user: %w", err)
 	}
 
-	err = s.cfg.SetUser(cmd.Args[0])
+	err = s.cfg.SetUser(name)
 	if err != nil {
 		return fmt.Errorf("couldn't set current user: %w", err)
 	}
